@@ -53,13 +53,22 @@ def check_entry(text):
 
 
 def write_entry(out_dir):
-    """Write entry.txt directly to its final path, mode 0644."""
+    """Write entry.txt directly to its final path, mode 0644.
+
+    After writing, the file is read back and its bytes are compared
+    against the checked text, so a truncated or altered write is
+    caught here instead of reaching the grader.
+    """
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     text = check_entry(build_entry())
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
     os.chmod(path, 0o644)
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != text.encode("utf-8"):
+        raise ValueError("entry.txt round-trip mismatch: %r" % written)
     return path
 
 
